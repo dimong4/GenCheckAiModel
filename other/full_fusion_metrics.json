@@ -1,0 +1,222 @@
+{
+  "ood_val": {
+    "LinearProbe": {
+      "roc_auc": 1.0,
+      "accuracy": 0.9977,
+      "f1": 0.997,
+      "n_samples": 427,
+      "per_generator": {
+        "midjourney_v6": {
+          "roc_auc": 1.0,
+          "ai_recall": 1.0,
+          "n_ai": 83
+        },
+        "sd35": {
+          "roc_auc": 1.0,
+          "ai_recall": 1.0,
+          "n_ai": 83
+        }
+      }
+    },
+    "MLPHead": {
+      "roc_auc": 0.9983,
+      "accuracy": 0.9813,
+      "f1": 0.9765,
+      "n_samples": 427,
+      "per_generator": {
+        "midjourney_v6": {
+          "roc_auc": 0.9975,
+          "ai_recall": 1.0,
+          "n_ai": 83
+        },
+        "sd35": {
+          "roc_auc": 0.9991,
+          "ai_recall": 1.0,
+          "n_ai": 83
+        }
+      }
+    }
+  },
+  "manual_image": {
+    "LinearProbe": {
+      "roc_auc": 0.8214,
+      "accuracy": 0.75,
+      "f1": 0.8148,
+      "n_samples": 20,
+      "per_generator": {
+        "gemeni": {
+          "roc_auc": 0.8333,
+          "ai_recall": 1.0,
+          "n_ai": 6
+        },
+        "gpt": {
+          "roc_auc": 0.8125,
+          "ai_recall": 0.625,
+          "n_ai": 8
+        }
+      },
+      "real_acc": 0.6667
+    },
+    "MLPHead": {
+      "roc_auc": 0.7262,
+      "accuracy": 0.3,
+      "f1": 0.0,
+      "n_samples": 20,
+      "per_generator": {
+        "gemeni": {
+          "roc_auc": 0.6667,
+          "ai_recall": 0.0,
+          "n_ai": 6
+        },
+        "gpt": {
+          "roc_auc": 0.7708,
+          "ai_recall": 0.0,
+          "n_ai": 8
+        }
+      },
+      "real_acc": 1.0
+    }
+  },
+  "per_image": [
+    {
+      "file": "Gemini_Generated_Image_260y8i260y8i260y.jpg",
+      "label": 1,
+      "generator": "gemeni",
+      "lr": 0.9867,
+      "mlp": 0.0
+    },
+    {
+      "file": "Gemini_Generated_Image_357wwf357wwf357w.jpg",
+      "label": 1,
+      "generator": "gemeni",
+      "lr": 0.9991,
+      "mlp": 0.001
+    },
+    {
+      "file": "Gemini_Generated_Image_g4p2yig4p2yig4p2.jpg",
+      "label": 1,
+      "generator": "gemeni",
+      "lr": 0.9995,
+      "mlp": 0.0
+    },
+    {
+      "file": "Gemini_Generated_Image_h7bjplh7bjplh7bj.jpg",
+      "label": 1,
+      "generator": "gemeni",
+      "lr": 0.9795,
+      "mlp": 0.0
+    },
+    {
+      "file": "Gemini_Generated_Image_q4u0ohq4u0ohq4u0.jpg",
+      "label": 1,
+      "generator": "gemeni",
+      "lr": 0.998,
+      "mlp": 0.0001
+    },
+    {
+      "file": "Gemini_Generated_Image_s80fz5s80fz5s80f.jpg",
+      "label": 1,
+      "generator": "gemeni",
+      "lr": 0.9924,
+      "mlp": 0.0
+    },
+    {
+      "file": "photo_2026-11-29_13-33-39.jpg",
+      "label": 1,
+      "generator": "gpt",
+      "lr": 0.9998,
+      "mlp": 0.0033
+    },
+    {
+      "file": "photo_2026-11-29_13-33-46.jpg",
+      "label": 1,
+      "generator": "gpt",
+      "lr": 0.9993,
+      "mlp": 0.0066
+    },
+    {
+      "file": "photo_2026-11-29_13-33-49.jpg",
+      "label": 1,
+      "generator": "gpt",
+      "lr": 0.9999,
+      "mlp": 0.0005
+    },
+    {
+      "file": "photo_2026-11-29_13-33-55.jpg",
+      "label": 1,
+      "generator": "gpt",
+      "lr": 1.0,
+      "mlp": 0.004
+    },
+    {
+      "file": "photo_2026-11-29_13-33-59.jpg",
+      "label": 1,
+      "generator": "gpt",
+      "lr": 0.7918,
+      "mlp": 0.0004
+    },
+    {
+      "file": "photo_2026-11-29_13-34-03.jpg",
+      "label": 1,
+      "generator": "gpt",
+      "lr": 0.4952,
+      "mlp": 0.0041
+    },
+    {
+      "file": "photo_2026-11-29_13-34-06.jpg",
+      "label": 1,
+      "generator": "gpt",
+      "lr": 0.1407,
+      "mlp": 0.0022
+    },
+    {
+      "file": "photo_2026-11-29_13-34-09.jpg",
+      "label": 1,
+      "generator": "gpt",
+      "lr": 0.2705,
+      "mlp": 0.0001
+    },
+    {
+      "file": "photo_2026-11-29_12-38-41.jpg",
+      "label": 0,
+      "generator": "real",
+      "lr": 0.0006,
+      "mlp": 0.0
+    },
+    {
+      "file": "photo_2026-11-29_12-38-49.jpg",
+      "label": 0,
+      "generator": "real",
+      "lr": 0.0,
+      "mlp": 0.0
+    },
+    {
+      "file": "photo_2026-11-29_12-38-52.jpg",
+      "label": 0,
+      "generator": "real",
+      "lr": 0.9997,
+      "mlp": 0.0054
+    },
+    {
+      "file": "photo_2026-11-29_12-38-56.jpg",
+      "label": 0,
+      "generator": "real",
+      "lr": 0.9203,
+      "mlp": 0.0025
+    },
+    {
+      "file": "photo_2026-11-29_12-38-59.jpg",
+      "label": 0,
+      "generator": "real",
+      "lr": 0.0,
+      "mlp": 0.0
+    },
+    {
+      "file": "photo_2026-11-29_12-39-04.jpg",
+      "label": 0,
+      "generator": "real",
+      "lr": 0.0354,
+      "mlp": 0.0
+    }
+  ]
+}

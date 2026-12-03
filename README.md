@@ -13,13 +13,28 @@
 **Stack:** Python, PyTorch, Transformers (Hugging Face), Scikit-learn, Matplotlib, Pytorch Metric Learning.
 
 # Repository Structure
-This repository contains two main Jupyter Notebooks showcasing the evolution of the model:
+This repository contains three main Jupyter Notebooks showcasing the evolution of the model, plus modular Python packages (`src/`, `experiments/`, `tests/`):
 
-1. **`gencheckai.ipynb` (Baseline Version):**
+1. **`gencheckai.ipynb` (Baseline v1):**
    The original pipeline that extracts features from ResNet-50, Swin-T, and CLIP, and concatenates them to train a **CatBoost** classifier. It achieved high accuracy (0.98) on standard data.
 
-2. **`gencheckai_robust_moe.ipynb` (Final Advanced Version):**
-   A completely rewritten and advanced pipeline aimed at true production robustness and Explainable AI. Features a **Mixture of Experts (MoE)** architecture, heavy data augmentations, and **Metric Learning**.
+2. **`gencheckai_robust_moe.ipynb` (Robust MoE v1.5):**
+   A rewritten pipeline aimed at production robustness and Explainable AI. Features a **Mixture of Experts (MoE)** architecture, heavy data augmentations, and **Metric Learning**.
+
+3. **`gencheckai_v2_kaggle.ipynb` (Foundation Fusion v2 — Current):**
+   Pipeline for Kaggle/Colab combining **SAM** (`facebook/sam-vit-base`) and **Qwen3-VL** (`Qwen/Qwen3-VL-2B-Instruct`) frozen vision representations via `O(128)` chunked streaming, training a **LinearProbe** (`joblib`) and **MLPHead** (`BCE`) under Leave-One-Generator-Out (LOGO) evaluation.
+
+```
+├── gencheckai.ipynb                # v1 baseline (ResNet-50 + Swin-T + CLIP + CatBoost)
+├── gencheckai_robust_moe.ipynb     # v1.5 MoE + Triplet Loss + XAI
+├── gencheckai_v2_kaggle.ipynb      # v2 self-contained Kaggle/Colab trainer (SAM + Qwen3-VL)
+├── src/
+│   ├── data/                       # Canonical schema, HF streaming loaders, balancing, JPEG/blur/resize degradations
+│   ├── models/                     # SAM & Qwen3-VL feature extractors, MLPHead, centroid scoring
+│   └── eval/                       # Binary & per-generator OOD metrics
+├── experiments/                    # LOGO ablation, JPEG/blur stress tests, RU & manual eval scripts
+└── tests/                          # Unit tests (python -m unittest discover -s tests -v)
+```
 
 # Data Used
 An aggregated dataset of **104,700 images** was formed.
@@ -50,8 +65,24 @@ To solve the "black box" problem, the final notebook includes an XAI module:
 - **Visual (Grad-CAM):** Highlights the specific areas (e.g., unnatural hands or textures) that caused the model to flag the image as fake.
 - **Structural:** Outputs text explaining which MoE Expert made the decision and the model's confidence level.
 
-**Final Ensemble Metrics (ROC-AUC):**
+**Final Ensemble Metrics (MoE v1.5, ROC-AUC):**
 *   ROC-AUC — **> 0.995**
+
+# Research: v2 Foundation-Model Fusion (`gencheckai_v2_kaggle.ipynb`)
+
+## 1. Frozen Feature Fusion (`SAM` + `Qwen3-VL`)
+- **`facebook/sam-vit-base` (Vision Encoder, 768-dim):** Extracts channel-wise mean, max, and adjacent-patch spatial boundary inconsistency features.
+- **`Qwen/Qwen3-VL-2B-Instruct` (Vision Tower, 2048-dim):** Extracts mean + max pooled patch tokens in FP16 (`sdpa`) without autoregressive text generation.
+- **Bounded-RAM Streaming:** Extracts and caches L2-normalized features in `.npz` shards using `O(128)` chunks with random JPEG / downscale-upscale augmentations (`AUGMENT_PROB = 0.30`).
+
+## 2. Datasets & LOGO Protocol
+- **HuggingFace Streaming:** `Rajarshi-Roy-research/Defactify_Image_Dataset` (up to 42k) and `NasrinImp/COCO_AI` (10,017 paired rows ≈ 70k images: COCO, SD 2.1, SDXL, SD 3, SD 3.5, DALL-E 3, Midjourney v6).
+- **Russian Generators (Kaggle):** `dimong4/tiny-ai-detect-yandexart` (YandexART) and `egorpeters/tiny-ai-detect-kandinskiy` (Kandinsky).
+- **Leak-Free LOGO Holdout:** `sd35` and `midjourney_v6` are held out strictly for OOD evaluation with caption/group-ID disjointness.
+
+## 3. Classification Heads & Outputs
+- **`LinearProbe` (`StandardScaler` + `LogisticRegression`):** Saved as `gencheck_fusion_probe.joblib`. Achieved **1.0000 OOD ROC-AUC / 99.77% Accuracy** on unseen `sd35` + `midjourney_v6`, and **0.8214 ROC-AUC / 75% Accuracy** on an unseen manual real-world set (`image/`).
+- **`MLPHead` (`LayerNorm` + `GELU` + `BCEWithLogitsLoss`):** Saved as `gencheck_fusion_mlp.pt` (**0.9983 OOD ROC-AUC**).
 
 ---
 
@@ -62,13 +93,16 @@ To solve the "black box" problem, the final notebook includes an XAI module:
 **Стек:** Python, PyTorch, Transformers (Hugging Face), Scikit-learn, Matplotlib, Pytorch Metric Learning.
 
 # Структура репозитория
-В репозитории находятся два основных Jupyter Notebook, отражающих эволюцию модели:
+В репозитории находятся три основных Jupyter Notebook, отражающих эволюцию модели, а также модульная кодовая база (`src/`, `experiments/`, `tests/`):
 
-1. **`gencheckai.ipynb` (Базовая версия):**
+1. **`gencheckai.ipynb` (Базовая версия v1):**
    Оригинальный пайплайн, извлекающий признаки из ResNet-50, Swin-T и CLIP, и обучающий поверх них классификатор **CatBoost**. Достигает высокой точности (0.98) на стандартных данных.
 
-2. **`gencheckai_robust_moe.ipynb` (Финальная продвинутая версия):**
-   Полностью переписанный пайплайн, нацеленный на реальную устойчивость (robustness) и объяснимость решений (XAI). Использует архитектуру **Mixture of Experts (MoE)**, тяжелые аугментации и **Metric Learning**.
+2. **`gencheckai_robust_moe.ipynb` (Версия MoE v1.5):**
+   Переписанный пайплайн, нацеленный на устойчивость (robustness) и объяснимость решений (XAI). Использует архитектуру **Mixture of Experts (MoE)**, тяжелые аугментации и **Metric Learning**.
+
+3. **`gencheckai_v2_kaggle.ipynb` (Foundation Fusion v2 — актуальная):**
+   Пайплайн для Kaggle/Colab, объединяющий замороженные визуальные признаки **SAM** (`facebook/sam-vit-base`) и **Qwen3-VL** (`Qwen/Qwen3-VL-2B-Instruct`) через `O(128)` потоковое извлечение, и обучающий **LinearProbe** (`joblib`) + **MLPHead** (`BCE`) по протоколу Leave-One-Generator-Out (LOGO).
 
 # Использованные данные 
 Сформирован агрегированный датасет объемом **104 700 изображений**.
@@ -99,5 +133,26 @@ To solve the "black box" problem, the final notebook includes an XAI module:
 - **Визуальный (Grad-CAM):** Тепловая карта подсвечивает места (неестественные руки, странные тени), из-за которых нейросеть решила, что это фейк.
 - **Структурный:** Выводится текст с указанием уверенности модели и номера Эксперта MoE, принявшего решение.
 
-**Итоговые метрики:**
+**Итоговые метрики (MoE v1.5):**
 *   ROC-AUC — **> 0.995**
+
+# Архитектура v2: Fusion (`gencheckai_v2_kaggle.ipynb`)
+
+## 1. Объединение признаков (`SAM` + `Qwen3-VL`)
+- **`facebook/sam-vit-base` (Vision Encoder, 768-dim):** Извлекает channel-wise `mean`, `max` и локальную пространственную неоднородность границ между соседними патчами.
+- **`Qwen/Qwen3-VL-2B-Instruct` (Vision Tower, 2048-dim):** Извлекает `mean + max` пулинг патчей в FP16 (`sdpa`) без генерации текста.
+- **Потоковое извлечение `O(128)`:** Признаки извлекаются чанками по 128 изображений с JPEG/Resize-аугментациями (`AUGMENT_PROB = 0.30`) и кэшируются в `.npz`.
+
+## 2. Датасеты и протокол LOGO
+- **HuggingFace (streaming):** `Rajarshi-Roy-research/Defactify_Image_Dataset` (до 42k) и `NasrinImp/COCO_AI` (10 017 парных строк ≈ 70k изображений: COCO, SD 2.1, SDXL, SD 3, SD 3.5, DALL-E 3, Midjourney v6).
+- **Российские генераторы (Kaggle):** `dimong4/tiny-ai-detect-yandexart` (YandexART) и `egorpeters/tiny-ai-detect-kandinskiy` (Kandinsky).
+- **Holdout (без утечек):** `sd35` и `midjourney_v6` полностью вынесены в OOD-валидацию с разделением по `group_id`.
+
+## 3. Классификаторы и результаты
+- **`LinearProbe` (`StandardScaler` + `LogisticRegression`):** Сохраняется в `gencheck_fusion_probe.joblib`. Показал **1.0000 OOD ROC-AUC / 99.77% Accuracy** на невиданных `sd35` + `midjourney_v6` и **0.8214 ROC-AUC / 75% Accuracy** на ручной проверке (`image/`).
+- **`MLPHead` (`LayerNorm` + `GELU` + `BCEWithLogitsLoss`):** Сохраняется в `gencheck_fusion_mlp.pt` (**0.9983 OOD ROC-AUC**).
+
+## 4. Запуск тестов локально
+```bash
+python -m unittest discover -s tests -v
+```
